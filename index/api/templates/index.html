@@ -1,0 +1,318 @@
+<html>
+<head>
+<title>Employee Form</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+</head>
+<body>
+
+
+<div class="container mt-5  mb-5">
+<div class="card p-4 shadow  bg-light">
+<h2 class="text-center mb-4">Employee Form</h2>
+
+<form id="employeeForm" novalidate>
+    <div class="row bg-light ">
+        <div class="col-12 col-sm-12 col-md-6 bg-white border p-3">
+            <div class="mb-3">
+                <label class="form-label">Employee Name</label>
+                <input type="text" id="name" class="form-control" placeholder="Enter name">
+                <div class="invalid-feedback" id="nameError"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Employee ID</label>
+                <input type="text" id="empid" class="form-control"  placeholder="Employee ID">
+                <div class="invalid-feedback" id="empidError"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="text" id="email" class="form-control"  placeholder="Email">
+                <div class="invalid-feedback" id="emailError"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Phone</label>
+                <input type="text" id="phone" class="form-control"  placeholder="phone">
+                <div class="invalid-feedback" id="phoneError"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Date of Birth</label>
+                <input type="date" id="dob" class="form-control" >
+                <div class="invalid-feedback"id="dobError"></div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-12 col-md-6 bg-white border p-3">
+            <div class="mb-3">
+                <label class="form-label">Gender</label>
+
+                <div class="form-check">
+                    <input type="radio" name="gender" value="Male" class="form-check-input">
+                    <label class="form-check-label">Male</label>
+                </div>   
+
+                <div class="form-check">
+                    <input type="radio" name="gender" value="Female" class="form-check-input">
+                    <label class="form-check-label">Female</label>
+                </div> 
+                    
+                <div class="invalid-feedback d-block" id="genderError"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Department</label>
+                <select id="dept" class="form-select">
+                    <option value="">Select</option>
+                    <option>HR</option>
+                    <option>IT</option>
+                    <option>Sales</option>
+                </select>
+                <div class="invalid-feedback" id="deptError"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Joining date</label>
+                <input type="date" id="join" class="form-control" >
+                <div class="invalid-feedback" id="joinError"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Address</label>
+                <textarea id="address" class="form-control" ></textarea>
+                <div class="invalid-feedback" id="addressError"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Resume</label>
+                <input type="file" id="resume" class="form-control" >
+                <div class="invalid-feedback" id="resumeError"></div>
+            </div>
+        </div>
+    </div>
+    <div class="text-center mt-3">
+        <button type="submit" class="btn btn-primary px-5">Submit</button>
+    </div>
+</form>
+</div>
+
+
+<div class="card p-3 mb-3">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-10">
+            <input type="text" id="globalSearch" class="form-control"
+                   placeholder="Search by ID, Name, Phone, Email, or Dept">
+        </div>
+        <div class="col-md-2 d-grid">
+            <button class="btn btn-primary" onclick="applySearch()">Search</button>
+        </div>
+    </div>
+</div>
+
+
+<h3 class="mt-4">Employee List</h3>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>DOB</th>
+            <th>Gender</th>
+            <th>Department</th>
+            <th>Join Date</th>
+            <th>Resume</th>
+        </tr>
+    </thead>
+    <tbody id="employeeTable"></tbody>
+</table>
+
+<div class="text-center mt-3">
+    <button class="btn btn-secondary" onclick="prevPage()">Previous</button>
+    <span id="pageInfo" class="mx-2"></span>
+    <button class="btn btn-secondary" onclick="nextPage()">Next</button>
+</div>
+<h3 class="mt-4">Employee List</h3>
+<iframe 
+    src="http://127.0.0.1:8000/api/employee-list/" 
+    width="100%" 
+    height="500"
+    title="Employee API">
+</iframe>
+<div class="text-center mt-4">
+
+<button class="btn btn-success btn-sm me-3" onclick="openLogin()">Login</button>
+
+<button class="btn btn-primary btn-sm me-3" onclick="loadFiddle()">Load JSFiddle</button>
+
+<br><br>
+
+<iframe 
+id="frame"
+width="800"
+height="600"
+allowfullscreen>
+</iframe>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+<script>
+console.log("loaded")
+let currentPage = 1;
+const pageSize = 10;
+
+function loadEmployees(page) {
+    console.log("loadEmployees called, page:", page);
+
+    let search = document.getElementById("globalSearch")?.value || "";
+
+    let url = `http://127.0.0.1:8000/api/employee-list/?page=${page}&page_size=${pageSize}`;
+
+    if (search !== "") {
+        url += `&search=${search}`;
+    }
+
+    fetch(url)
+    .then(res => res.json())
+    .then(data => {
+        console.log("API data:", data);
+
+        let table = document.getElementById("employeeTable");
+        table.innerHTML = "";
+
+        let employees = data.data || data;
+
+        employees.forEach(emp => {
+            let row = `
+            <tr>
+                <td>${emp.name}</td>
+                <td>${emp.empid}</td>
+                <td>${emp.email}</td>
+                <td>${emp.phone}</td>
+                <td>${emp.dob}</td>
+                <td>${emp.gender}</td>
+                <td>${emp.dept}</td>
+                <td>${emp.join_date}</td>
+                <td>${emp.resume ? emp.resume : ""}</td>
+            </tr>
+            `;
+            table.innerHTML += row;
+        });
+
+        currentPage = page;
+
+        if (data.total !== undefined) {
+            let totalPages = Math.ceil(data.total / data.page_size);
+            document.getElementById("pageInfo").innerText =
+                `Page ${currentPage} of ${totalPages}`;
+        }
+    })
+    .catch(error => console.error("API error:", error));
+}
+
+
+
+
+function nextPage() {
+    loadEmployees(currentPage + 1);
+}
+
+function prevPage() {
+    if (currentPage > 1) {
+        loadEmployees(currentPage - 1);
+    }
+}
+function addEmployee(formData) {
+    return fetch("http://127.0.0.1:8000/api/add-employee/", {
+        method: "POST",
+        body: formData
+    });
+}
+
+document.getElementById("employeeForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    document.querySelectorAll(".invalid-feedback")
+        .forEach(e => e.innerText = "");
+    document.querySelectorAll(".form-control, .form-select")
+        .forEach(e => e.classList.remove("is-invalid"))
+
+    let formData = new FormData();
+
+    formData.append("name", document.getElementById("name").value);
+    formData.append("empid", document.getElementById("empid").value);
+    formData.append("email", document.getElementById("email").value);
+    formData.append("phone", document.getElementById("phone").value);
+    formData.append("dob", document.getElementById("dob").value);
+
+    let gender = document.querySelector('input[name="gender"]:checked');
+    if (gender) {
+        formData.append("gender", gender.value);
+    }
+
+    formData.append("dept", document.getElementById("dept").value);
+    formData.append("join_date", document.getElementById("join").value);
+    formData.append("address", document.getElementById("address").value);
+
+    let resumeFile = document.getElementById("resume").files[0];
+    if (resumeFile) {
+        formData.append("resume", resumeFile);
+    }
+
+    addEmployee(formData)
+    .then(res => res.json().then(data => ({
+        status: res.status,
+        body: data
+    })))
+    .then(result => {
+
+        if (result.status === 201) {
+            alert("Employee added successfully!");
+            document.getElementById("employeeForm").reset();
+            loadEmployees(currentPage);
+        } else {
+            let errors = result.body;
+
+            for (let field in errors) {
+                let errorElement = document.getElementById(field + "Error");
+                let inputElement = document.getElementById(field);
+
+                if (errorElement) {
+                    errorElement.innerText = errors[field][0];
+                }
+
+                if (inputElement) {
+                    inputElement.classList.add("is-invalid");
+                }
+            }
+        }
+    });
+});
+function applySearch() {
+    loadEmployees(1); 
+}
+loadEmployees(1); 
+
+function loadFiddle(){
+    document.getElementById("frame").src="https://jsfiddle.net/"
+}
+function openLogin(){
+    document.getElementById("frame").src =
+    "https://jsfiddle.net/user/login/";
+}
+</script>
+
+
+
+</body>
+</html>
